@@ -1,0 +1,95 @@
+[
+ {
+  "id": "NSM-SHELL-0001",
+  "name": "Web shell: WSO / FilesMan",
+  "category": "webshell",
+  "severity": "critical",
+  "confidence": 97,
+  "classification": "known_malware",
+  "prefilter": [
+   "filesman"
+  ],
+  "pattern": "/\\bFilesMan\\b|\\bwso_version\\b|\\bWSO\\s+\\d\\.\\d/",
+  "file_types": [
+   "php"
+  ],
+  "description": "Contains markers of the WSO (FilesMan) web shell, a full remote-administration backdoor.",
+  "false_positives": "None.",
+  "recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+  "version": 1
+ },
+ {
+  "id": "NSM-SHELL-0002",
+  "name": "Web shell: c99",
+  "category": "webshell",
+  "severity": "critical",
+  "confidence": 96,
+  "classification": "known_malware",
+  "prefilter": [
+   "c99"
+  ],
+  "pattern": "/c99shell|c99_buff_prepare|c99sh_\\w+/i",
+  "file_types": [
+   "php"
+  ],
+  "description": "Contains markers of the c99 web shell.",
+  "false_positives": "None.",
+  "recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+  "version": 1
+ },
+ {
+  "id": "NSM-SHELL-0003",
+  "name": "Web shell: r57",
+  "category": "webshell",
+  "severity": "critical",
+  "confidence": 96,
+  "classification": "known_malware",
+  "prefilter": [
+   "r57"
+  ],
+  "pattern": "/r57shell|\\$r57_\\w+|r57_cmd/i",
+  "file_types": [
+   "php"
+  ],
+  "description": "Contains markers of the r57 web shell.",
+  "false_positives": "None.",
+  "recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+  "version": 1
+ },
+ {
+  "id": "NSM-SHELL-0004",
+  "name": "Web shell: b374k",
+  "category": "webshell",
+  "severity": "critical",
+  "confidence": 96,
+  "classification": "known_malware",
+  "prefilter": [
+   "b374k"
+  ],
+  "pattern": "/b374k/i",
+  "file_types": [
+   "php"
+  ],
+  "description": "Contains markers of the b374k web shell.",
+  "false_positives": "Security research documents may mention the name.",
+  "recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+  "version": 1
+ },
+ {
+  "id": "NSM-SHELL-0005",
+  "name": "Web shell: IndoXploit / Alfa / AnonymousFox",
+  "category": "webshell",
+  "severity": "critical",
+  "confidence": 95,
+  "classification": "known_malware",
+  "prefilter": [],
+  "pattern": "/IndoXploit|ALFA_DATA|alfacgiapi|AnonymousFox|Alfa\\s?Team\\s?Shell/i",
+  "file_types": [
+   "php"
+  ],
+  "description": "Contains markers of widely used web shells (IndoXploit, Alfa, AnonymousFox).",
+  "false_positives": "None.",
+  "recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+  "version": 1
+ }
+]

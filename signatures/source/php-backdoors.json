@@ -1,0 +1,437 @@
+[
+	{
+		"id": "NSM-PHP-0001",
+		"name": "Backdoor: eval of raw request input",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 97,
+		"classification": "known_malware",
+		"prefilter": [
+			"eval",
+			"$_"
+		],
+		"pattern": "/\\beval\\s*\\(\\s*(?:stripslashes\\s*\\(\\s*)?\\$_(?:GET|POST|REQUEST|COOKIE|SERVER)\\s*\\[/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Executes PHP code sent in an HTTP request. This gives anyone who knows the parameter full control of the site.",
+		"false_positives": "No legitimate plugin evaluates raw request data.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0002",
+		"name": "Backdoor: eval of decoded request input",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 97,
+		"classification": "known_malware",
+		"prefilter": [
+			"$_",
+			"("
+		],
+		"pattern": "/\\b(?:eval|assert)\\s*\\(\\s*@?\\s*(?:base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|hex2bin|strrev|rawurldecode|urldecode)\\s*\\(\\s*(?:[a-z0-9_]{2,20}\\s*\\(\\s*)?\\$_(?:GET|POST|REQUEST|COOKIE|SERVER)/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Decodes data from an HTTP request and executes it as PHP code, a classic remote-control backdoor.",
+		"false_positives": "No legitimate plugin does this.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0003",
+		"name": "Obfuscated payload executed via eval",
+		"category": "obfuscation",
+		"severity": "high",
+		"confidence": 88,
+		"classification": "suspicious_strong",
+		"prefilter": [
+			"eval",
+			"base64_decode"
+		],
+		"pattern": "/\\beval\\s*\\(\\s*(?:gzinflate|gzuncompress|gzdecode|str_rot13)\\s*\\(\\s*(?:str_rot13\\s*\\(\\s*)?base64_decode\\s*\\(\\s*['\\\"][A-Za-z0-9+\\/=\\s]{200,}/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Executes a long, compressed and encoded block of PHP code. Malware hides this way, and so do some licence-protected or nulled themes.",
+		"false_positives": "Some commercial encoders produce similar code. Code distributed on WordPress.org may not be obfuscated.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0004",
+		"name": "Backdoor: assert of request input",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 96,
+		"classification": "known_malware",
+		"prefilter": [
+			"assert",
+			"$_"
+		],
+		"pattern": "/\\bassert\\s*\\(\\s*(?:stripslashes\\s*\\(\\s*)?\\$_(?:GET|POST|REQUEST|COOKIE)\\s*\\[/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Uses assert() to execute code supplied in an HTTP request.",
+		"false_positives": "No legitimate plugin does this.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0005",
+		"name": "Backdoor: preg_replace /e with request input",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 92,
+		"classification": "known_malware",
+		"prefilter": [
+			"preg_replace",
+			"$_"
+		],
+		"pattern": "/preg_replace\\s*\\(\\s*['\\\"][^'\\\"]{0,120}\\/[a-df-z]*e[a-z]*['\\\"]\\s*,\\s*[^,]{0,80}\\$_(?:GET|POST|REQUEST|COOKIE)/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Uses the removed preg_replace /e modifier to execute request data as code.",
+		"false_positives": "None in modern code.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0006",
+		"name": "Backdoor: create_function with request input",
+		"category": "backdoor",
+		"severity": "high",
+		"confidence": 88,
+		"classification": "known_malware",
+		"prefilter": [
+			"create_function",
+			"$_"
+		],
+		"pattern": "/create_function\\s*\\([^;]{0,160}\\$_(?:GET|POST|REQUEST|COOKIE)/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Builds a function from HTTP request data and can execute arbitrary code.",
+		"false_positives": "None in modern code.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0007",
+		"name": "Backdoor: system command from request input",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 96,
+		"classification": "known_malware",
+		"prefilter": [
+			"$_",
+			"("
+		],
+		"pattern": "/\\b(?:system|passthru|shell_exec|exec|popen|proc_open|pcntl_exec)\\s*\\(\\s*@?\\s*(?:stripslashes\\s*\\(\\s*|base64_decode\\s*\\(\\s*|urldecode\\s*\\(\\s*)?\\$_(?:GET|POST|REQUEST|COOKIE|SERVER)\\s*\\[/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Runs an operating-system command supplied in an HTTP request.",
+		"false_positives": "None.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0008",
+		"name": "Backdoor: backtick shell command from request",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 95,
+		"classification": "known_malware",
+		"prefilter": [
+			"`",
+			"$_"
+		],
+		"pattern": "/`[^`\\n]{0,40}\\$_(?:GET|POST|REQUEST|COOKIE)\\s*\\[/",
+		"file_types": [
+			"php"
+		],
+		"description": "Uses PHP's backtick operator to run a shell command built from request data.",
+		"false_positives": "None.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0009",
+		"name": "Backdoor: request-controlled function call",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 95,
+		"classification": "known_malware",
+		"prefilter": [
+			"$_"
+		],
+		"pattern": "/\\$_(?:GET|POST|REQUEST|COOKIE)\\s*\\[\\s*['\\\"]?\\w{0,30}['\\\"]?\\s*\\]\\s*\\(\\s*\\$_(?:GET|POST|REQUEST|COOKIE)/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Calls a function whose name and arguments both come from the HTTP request, for example $_POST['f']($_POST['a']).",
+		"false_positives": "None.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0010",
+		"name": "Backdoor: code from HTTP headers executed",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 94,
+		"classification": "known_malware",
+		"prefilter": [
+			"eval"
+		],
+		"pattern": "/\\b(?:eval|assert)\\s*\\([^;]{0,80}(?:getallheaders\\s*\\(|\\$_SERVER\\s*\\[\\s*['\\\"]HTTP_)/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Executes code taken from HTTP request headers, a stealthy backdoor technique.",
+		"false_positives": "None.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0011",
+		"name": "File inclusion from request input",
+		"category": "inclusion",
+		"severity": "high",
+		"confidence": 80,
+		"classification": "suspicious_strong",
+		"prefilter": [
+			"$_"
+		],
+		"pattern": "/\\b(?:include|require)(?:_once)?\\s*\\(?\\s*\\$_(?:GET|POST|REQUEST|COOKIE)\\s*\\[/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Includes a file path taken directly from the request. This is either a backdoor or a serious file-inclusion vulnerability.",
+		"false_positives": "Badly written legacy code may do this; either way the code must be fixed.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0012",
+		"name": "Remote file dropper",
+		"category": "dropper",
+		"severity": "medium",
+		"confidence": 70,
+		"classification": "suspicious_strong",
+		"prefilter": [
+			"file_put_contents",
+			"file_get_contents"
+		],
+		"pattern": "/file_put_contents\\s*\\([^;]{0,200}file_get_contents\\s*\\(\\s*['\\\"]https?:\\/\\//i",
+		"file_types": [
+			"php"
+		],
+		"description": "Downloads content from a hard-coded remote URL and writes it to a local file, a common way to plant more malware.",
+		"false_positives": "Rarely legitimate; WordPress code normally uses wp_remote_get() and validates what it saves.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0013",
+		"name": "Hard-coded administrator account creation",
+		"category": "backdoor",
+		"severity": "high",
+		"confidence": 85,
+		"classification": "suspicious_strong",
+		"prefilter": [
+			"wp_create_user",
+			"administrator"
+		],
+		"pattern": "/wp_create_user\\s*\\(\\s*['\\\"][^'\\\"]{1,60}['\\\"]\\s*,\\s*['\\\"][^'\\\"]{1,80}['\\\"].{0,400}?set_role\\s*\\(\\s*['\\\"]administrator['\\\"]/is",
+		"file_types": [
+			"php"
+		],
+		"description": "Creates an administrator with a hard-coded username and password, a common way attackers keep access after a cleanup.",
+		"false_positives": "Legitimate code never ships fixed administrator passwords.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0014",
+		"name": "Hidden administrator user",
+		"category": "backdoor",
+		"severity": "high",
+		"confidence": 85,
+		"classification": "suspicious_strong",
+		"prefilter": [
+			"pre_user_query"
+		],
+		"pattern": "/['\\\"]pre_user_query['\\\"].{0,600}?user_login\\s*!=\\s*['\\\"]/is",
+		"file_types": [
+			"php"
+		],
+		"description": "Hides a specific user from the Users screen, so an attacker's administrator account stays out of sight.",
+		"false_positives": "Very rare in legitimate code.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0015",
+		"name": "Hex-encoded eval keyword",
+		"category": "obfuscation",
+		"severity": "high",
+		"confidence": 85,
+		"classification": "suspicious_strong",
+		"prefilter": [],
+		"pattern": "/\\\\x65\\\\x76\\\\x61\\\\x6c|\\\\145\\\\166\\\\141\\\\154/i",
+		"file_types": [
+			"php",
+			"html",
+			"js"
+		],
+		"description": "Contains the word \"eval\" written as escape sequences, which hides code execution from casual review.",
+		"false_positives": "Legitimate code has no reason to encode this keyword.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+		"version": 1,
+		"prefilter_any": [
+			"\\x65",
+			"\\145"
+		]
+	},
+	{
+		"id": "NSM-PHP-0016",
+		"name": "Base64-encoded eval(base64_decode(...))",
+		"category": "obfuscation",
+		"severity": "high",
+		"confidence": 90,
+		"classification": "known_malware",
+		"prefilter": [
+			"zxzhbc"
+		],
+		"pattern": "/ZXZhbChiYXNlNjRfZGVjb2Rl|ZXZhbChnemluZmxhdGUo/",
+		"file_types": [
+			"php",
+			"html",
+			"js"
+		],
+		"description": "Contains a base64-encoded eval(base64_decode(...)) or eval(gzinflate(...)) call, a layered malware loader.",
+		"false_positives": "None.",
+		"recommended_action": "Quarantine the file or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0017",
+		"name": "Unrestricted upload handler",
+		"category": "uploader",
+		"severity": "medium",
+		"confidence": 65,
+		"classification": "suspicious_strong",
+		"prefilter": [
+			"move_uploaded_file",
+			"$_files"
+		],
+		"pattern": "/move_uploaded_file\\s*\\(\\s*\\$_FILES\\s*\\[[^\\]]{1,40}\\]\\s*\\[\\s*['\\\"]tmp_name['\\\"]\\s*\\]\\s*,\\s*[^)]{0,80}\\$_FILES\\s*\\[[^\\]]{1,40}\\]\\s*\\[\\s*['\\\"]name['\\\"]\\s*\\]\\s*\\)/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Saves an uploaded file under the name the uploader chose, without any visible type checks. This is the core of most malicious uploader scripts.",
+		"false_positives": "Old or careless plugins sometimes contain this; it is a vulnerability even when not malicious.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0018",
+		"name": "Backdoor: dangerous callback with request input",
+		"category": "backdoor",
+		"severity": "critical",
+		"confidence": 94,
+		"classification": "known_malware",
+		"prefilter": [
+			"$_"
+		],
+		"prefilter_any": [
+			"assert",
+			"system",
+			"exec",
+			"passthru",
+			"shell_exec",
+			"popen",
+			"proc_open",
+			"create_function"
+		],
+		"pattern": "/\\b(?:array_map|array_filter|array_walk|array_reduce|call_user_func(?:_array)?|usort|uasort|uksort|register_shutdown_function|register_tick_function|iterator_apply|ob_start)\\s*\\(\\s*['\\\"](?:assert|system|exec|passthru|shell_exec|popen|proc_open|create_function)['\\\"][^;]{0,200}\\$_(?:GET|POST|REQUEST|COOKIE|SERVER)/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Passes a code- or command-executing PHP function as a callback and feeds it data from the HTTP request, for example array_map('assert', $_REQUEST['x']). This hides a backdoor from simple searches for eval().",
+		"false_positives": "None known.",
+		"recommended_action": "Quarantine the file, or replace it with a clean copy from the original source. Then change all administrator passwords and review recent logins.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0019",
+		"name": "Include of a disguised file",
+		"category": "loader",
+		"severity": "high",
+		"confidence": 90,
+		"classification": "suspicious_strong",
+		"prefilter": [],
+		"prefilter_any": [
+			"include",
+			"require"
+		],
+		"pattern": "/\\b(?:include|require)(?:_once)?\\s*\\(?\\s*['\\\"](?:[^'\\\"\\n]*(?:\\\\x[0-9a-f]{2}|\\\\[0-7]{3})[^'\\\"\\n]*|[^'\\\"\\n]+\\.(?:ico|png|gif|jpe?g|svg))['\\\"]/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Loads PHP code from a file whose path is hidden with escape sequences, or from a file named like an image or icon. Malware commonly hides its payload in a fake .ico or image file and loads it this way.",
+		"false_positives": "Legitimate code does not include images or escape-encoded paths.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy. Also inspect the included file: it is likely the actual payload.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0020",
+		"name": "Function name taken from the request",
+		"category": "backdoor",
+		"severity": "high",
+		"confidence": 90,
+		"classification": "suspicious_strong",
+		"prefilter": [
+			"$_"
+		],
+		"prefilter_any": [],
+		"pattern": "/\\$(\\w{1,30})\\s*=\\s*\\$_(?:GET|POST|REQUEST|COOKIE)\\s*\\[[^\\]]{1,40}\\]\\s*;[\\s\\S]{0,300}?\\$\\1\\(/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Stores a value from the HTTP request in a variable and then calls it as a function. Whoever sends the request decides which PHP function runs, which allows remote code execution.",
+		"false_positives": "Poorly written dispatch code can look like this; it is a serious vulnerability even when not intended as a backdoor.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+		"version": 1
+	},
+	{
+		"id": "NSM-PHP-0021",
+		"name": "Possible SEO spam cloaking",
+		"category": "spam",
+		"severity": "medium",
+		"confidence": 55,
+		"classification": "suspicious_weak",
+		"prefilter": [
+			"http_user_agent"
+		],
+		"prefilter_any": [
+			"googlebot",
+			"bingbot",
+			"yandex",
+			"baiduspider"
+		],
+		"pattern": "/(?:HTTP_USER_AGENT[\\s\\S]{0,160}?(?:googlebot|bingbot|yandex|baiduspider)|(?:googlebot|bingbot|yandex|baiduspider)[\\s\\S]{0,160}?HTTP_USER_AGENT)[\\s\\S]{0,300}?(?:file_get_contents|curl_exec|wp_remote_get|fopen)\\s*\\(\\s*['\\\"]https?:/i",
+		"file_types": [
+			"php"
+		],
+		"description": "Shows search engine crawlers content fetched from another site. Spam injections do this so that visitors see the normal site while search engines index spam links.",
+		"false_positives": "Some SEO, caching and prerendering tools detect crawlers; check where the fetched content comes from.",
+		"recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+		"version": 1
+	}
+]

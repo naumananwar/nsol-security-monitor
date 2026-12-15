@@ -1,0 +1,67 @@
+[
+ {
+  "id": "NSM-JS-0001",
+  "name": "Obfuscated script via String.fromCharCode + eval",
+  "category": "js-injection",
+  "severity": "high",
+  "confidence": 85,
+  "classification": "suspicious_strong",
+  "prefilter": [
+   "fromcharcode",
+   "eval"
+  ],
+  "pattern": "/eval\\s*\\(\\s*String\\.fromCharCode\\s*\\(\\s*(?:\\d{2,3}\\s*,\\s*){30,}/i",
+  "file_types": [
+   "js",
+   "html",
+   "php"
+  ],
+  "description": "Builds JavaScript from character codes and executes it, a common technique in injected redirect scripts.",
+  "false_positives": "Very rare in legitimate code.",
+  "recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+  "version": 1
+ },
+ {
+  "id": "NSM-JS-0002",
+  "name": "Hidden URL built with String.fromCharCode",
+  "category": "js-injection",
+  "severity": "high",
+  "confidence": 80,
+  "classification": "suspicious_strong",
+  "prefilter": [
+   "fromcharcode"
+  ],
+  "pattern": "/String\\.fromCharCode\\(\\s*104\\s*,\\s*116\\s*,\\s*116\\s*,\\s*112\\s*,\\s*(?:115\\s*,\\s*)?58\\s*,\\s*47\\s*,\\s*47/",
+  "file_types": [
+   "js",
+   "html",
+   "php"
+  ],
+  "description": "Spells out an http(s):// address with character codes to hide where a script sends visitors. Typical of redirect malware.",
+  "false_positives": "Rare in legitimate code.",
+  "recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+  "version": 1
+ },
+ {
+  "id": "NSM-JS-0003",
+  "name": "document.write of long escaped payload",
+  "category": "js-injection",
+  "severity": "high",
+  "confidence": 80,
+  "classification": "suspicious_strong",
+  "prefilter": [
+   "document.write",
+   "unescape"
+  ],
+  "pattern": "/document\\.write\\s*\\(\\s*unescape\\s*\\(\\s*['\\\"](?:%[0-9a-fA-F]{2}){40,}/",
+  "file_types": [
+   "js",
+   "html",
+   "php"
+  ],
+  "description": "Writes a long percent-encoded payload into the page, a classic injected-script pattern.",
+  "false_positives": "Rare in modern code.",
+  "recommended_action": "Review the code. If you do not recognise it, restore the file from a trusted copy.",
+  "version": 1
+ }
+]

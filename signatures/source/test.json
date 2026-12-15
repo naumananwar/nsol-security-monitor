@@ -1,0 +1,21 @@
+[
+ {
+  "id": "NSM-TEST-0001",
+  "name": "NSOL Security Monitor test signature (harmless)",
+  "category": "test",
+  "severity": "high",
+  "confidence": 100,
+  "classification": "known_malware",
+  "prefilter": [
+   "nsolsm-test-signature"
+  ],
+  "pattern": "/NSOLSM-TEST-SIGNATURE-[0-9A-F]{8}/",
+  "file_types": [
+   "any"
+  ],
+  "description": "This file contains the harmless NSOL Security Monitor test marker. It is used to confirm that detection works and is not malware.",
+  "false_positives": "Always a deliberate test file.",
+  "recommended_action": "Delete the test file when you have finished testing.",
+  "version": 1
+ }
+]

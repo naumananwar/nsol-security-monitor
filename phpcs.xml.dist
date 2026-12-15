@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<ruleset name="NSOL Security Monitor">
+  <file>nsol-security-monitor.php</file>
+  <file>uninstall.php</file>
+  <file>src</file>
+  <arg name="extensions" value="php"/>
+  <arg value="sp"/>
+  <config name="minimum_wp_version" value="6.6"/>
+  <config name="testVersion" value="8.1-"/>
+  <rule ref="WordPress">
+    <exclude name="WordPress.Files.FileName"/>
+    <exclude name="Generic.Commenting.DocComment.MissingShort"/>
+    <exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+    <exclude name="Squiz.Commenting.ClassComment.Missing"/>
+    <exclude name="Squiz.Commenting.VariableComment.Missing"/>
+    <exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+    <exclude name="Squiz.Commenting.FileComment.MissingPackageTag"/>
+    <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+    <exclude name="Universal.Operators.DisallowShortTernary"/>
+    <exclude name="WordPress.PHP.YodaConditions"/>
+    <!-- Native PHP 8.1 types + PHPStan cover parameter documentation. -->
+    <exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+    <exclude name="Squiz.Commenting.FunctionComment.IncorrectTypeHint"/>
+    <exclude name="Squiz.Commenting.FunctionComment.ParamNameNoMatch"/>
+    <exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+    <exclude name="Generic.Commenting.DocComment.LongNotCapital"/>
+    <!-- Hook and WP-CLI callbacks must accept the arguments WordPress passes. -->
+    <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
+  </rule>
+  <rule ref="WordPress.WP.I18n"><properties><property name="text_domain" type="array"><element value="nsol-security-monitor"/></property></properties></rule>
+  <rule ref="WordPress.NamingConventions.PrefixAllGlobals"><properties><property name="prefixes" type="array"><element value="nsolsm"/><element value="NsolSecurityMonitor"/></property></properties></rule>
+</ruleset>
